@@ -61,7 +61,7 @@ hook.Add("Think", "COF.Lake.WaterAndWatro", function()
         else
             for _, ply in ipairs(players) do
                 -- Original InactiveThink: sphere256, centered100 units forward.
-                if ply:Alive() and not ply:GetNoTarget() and
+                if ply:Alive() and not ply:IsFlagSet(FL_NOTARGET) and
                     ply:GetPos():DistToSqr(state.position + npc:GetForward() * 100) <= 256 * 256 and
                     npc:Visible(ply) then
                     npc.AnimTbl_IdleStand = state.idle

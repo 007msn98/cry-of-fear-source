@@ -100,9 +100,7 @@ if SERVER then
                 place(player, "cof_intro_spawn")
                 return false
             end
-            -- Conservative adapter for the map CFG's declared 8/8.
             pistol:SetClip1(8)
-            player:SetAmmo(8, "Pistol")
             player:SelectWeapon("weapon_cof_nightstick")
         end
         state.entered = true
@@ -130,7 +128,6 @@ if SERVER then
             if states[player] ~= state or not IsValid(player) or not player:Alive() then return end
             if entered then
                 if not enter(player, state) then
-                    state.entered = false
                     place(player, "cof_intro_spawn")
                 end
             else
@@ -151,7 +148,7 @@ if SERVER then
         if not IsValid(activator) or not activator:IsPlayer() or not activator:Alive() then return true end
         if activator:GetPos():DistToSqr(caller:WorldSpaceCenter()) > 200 * 200 then return true end
         local state = states[activator]
-        if not state or state.entered then return true end
+        if not state or state.phase == "playing" then return true end
         if not watch then
             cancel(activator, state)
             enter(activator, state)
