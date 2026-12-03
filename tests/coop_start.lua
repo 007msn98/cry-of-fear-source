@@ -57,8 +57,9 @@ local function player(id)
   SetPos=function(self,pos) self.pos=pos end,GetHull=function() return Vector(-16,-16,0),Vector(16,16,72) end,
   SetEyeAngles=function() end,SetLocalVelocity=function() end,
   SetNWBool=function(self,k,v) self.nw[k]=v end,PrintMessage=function(self,_,v) self.diagnostic=v end,
-  StripWeapons=function(self) self.loadouts=self.loadouts+1 end,RemoveAllAmmo=function() end,
-  Give=function(self,class)
+  StripWeapons=function(self) self.loadouts=self.loadouts+1 end,RemoveAllAmmo=function(self) self.ammo=0 end,
+  Give=function(self,class,noAmmo)
+   assert(noAmmo, "starter weapon granted default reserve")
    self.given=self.given or {};self.given[#self.given+1]=class
    local w={SetClip1=function(_,v) self.clip=v end};return w
   end,SetAmmo=function(self,v,kind) self.ammo=v;self.ammoType=kind end,
@@ -93,7 +94,7 @@ use(a,true);assert(a.packet.token==token)
 ack(a,token+1,true) -- forged/stale token must do nothing
 advance(5);ack(a,token,true)
 use(b,false)
-assert(b.nw.cof_coop_playing and b.clip==8 and b.ammo==8 and b.ammoType=="Pistol")
+assert(b.nw.cof_coop_playing and b.clip==8 and b.ammo==0, "starter pistol must have 8 loaded and zero spare")
 assert(b.selected=="weapon_cof_nightstick" and b.loadouts==1 and not a.nw.cof_coop_playing)
 advance(55.7);assert(not a.nw.cof_coop_playing) -- deadline is relative to ACK at t=5
 advance(61);assert(not a.nw.cof_coop_playing, "timer released before client detected the end")
@@ -105,6 +106,11 @@ advance(200);assert(a.loadouts==1 and b.loadouts==1)
 -- Respawn skips intro and restores the death snapshot instead of giving starter weapons.
 hooks["COF.CoopStart.Death"](a);hooks["COF.CoopStart.Spawn"](a);advance(200)
 assert(a.nw.cof_coop_playing and a.restored and a.loadouts==1)
+-- All four arrivals can be occupied; retrying the button remains a respawn.
+blocked=true;a.restored=false
+hooks["COF.CoopStart.Death"](a);hooks["COF.CoopStart.Spawn"](a);advance(200)
+a.pos=Vector(-12000,0,0);blocked=false;use(a,false)
+assert(a.nw.cof_coop_playing and a.restored and a.loadouts==1,"retry recreated starting weapons and reserve")
 local late=player(3);hooks["COF.CoopStart.Spawn"](late);advance(200)
 assert(not late.nw.cof_coop_playing and late.loadouts==0)
 use(late,true);local oldToken=late.packet.token
