@@ -12,7 +12,7 @@ function IsValid(e) return e and not e.removed end
 local hooks={}
 hook={Add=function(name,id,fn) hooks[name]=fn end}
 game={GetMap=function() return MAP end,GetWorld=function() return 'world' end}
-CONTENTS_WATER=32;DMG_GENERIC=0;VJ_STATE_FREEZE=1;VJ_STATE_NONE=0
+CONTENTS_WATER=32;FL_NOTARGET=65536;DMG_GENERIC=0;VJ_STATE_FREEZE=1;VJ_STATE_NONE=0
 local contents=32
 util={PointContents=function() return contents end}
 local players={}
@@ -37,7 +37,7 @@ local function playerMock(x)
  local p={hp=100,pos=Vector(x or 1000,0,24),water=0,notarget=false}
  function p:GetPos() return self.pos end
  function p:Alive() return self.hp>0 end
- function p:GetNoTarget() return self.notarget end
+ function p:IsFlagSet(flag) assert(flag==FL_NOTARGET);return self.notarget end
  function p:WaterLevel() return self.water end
  function p:TakeDamageInfo(d) self.hp=self.hp-d.amount end
  return p
